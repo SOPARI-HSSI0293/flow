@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BPMN Modeler</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bpmn-js@17.11.1/dist/assets/diagram-js.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bpmn-js@17.11.1/dist/assets/bpmn-js.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bpmn-js@17.11.1/dist/assets/bpmn-font/css/bpmn.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bpmn-js-properties-panel@5.23.0/dist/assets/properties-panel.css">
+<style>
+:root{--ink:#1d262b;--bar:#243038;--bar-ink:#e9eef0;--paper:#f5f6f3;--line:#d5d9d6;--accent:#d9731a;--accent-ink:#fff;--ok:#2f7d4f;--err:#b3261e}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font:14px/1.4 "IBM Plex Sans",system-ui,sans-serif;color:var(--ink);display:flex;flex-direction:column;background:var(--paper)}
+header{background:var(--bar);color:var(--bar-ink);display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:8px 12px}
+.brand{font-weight:600;font-size:15px;margin-right:6px}
+.group{display:flex;gap:4px;padding-right:14px;border-right:1px solid #ffffff22}
+.group:last-of-type{border:0}
+button{font:inherit;color:inherit;background:transparent;border:1px solid #ffffff33;border-radius:4px;padding:5px 10px;cursor:pointer}
+button:hover{background:#ffffff18}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+button.primary:hover{background:#c0640f}
+#docname{margin-left:auto;display:flex;align-items:center;gap:8px}
+#docname input{font:inherit;background:#ffffff12;color:var(--bar-ink);border:1px solid #ffffff33;border-radius:4px;padding:5px 8px;width:220px}
+#state{font-size:12px;opacity:.8;min-width:90px}
+main{flex:1;display:flex;min-height:0}
+#canvas{flex:1;min-width:0;background-color:var(--paper);background-image:radial-gradient(#c6cbc7 1px,transparent 1px);background-size:20px 20px}
+#props{width:320px;border-left:1px solid var(--line);background:#fff;overflow:auto}
+.bio-properties-panel-placeholder{padding:16px}
+.bjs-powered-by{opacity:.5}
+dialog{border:1px solid var(--line);border-radius:8px;padding:0;width:min(560px,92vw);color:var(--ink)}
+dialog::backdrop{background:#0006}
+.dlg-h{padding:14px 18px;border-bottom:1px solid var(--line);font-weight:600}
+.dlg-b{padding:14px 18px;max-height:60vh;overflow:auto}
+.dlg-f{padding:12px 18px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:8px}
+dialog button{border-color:var(--line);color:var(--ink)}
+dialog button:hover{background:#0000000a}
+dialog button.primary{color:var(--accent-ink);border-color:var(--accent)}
+label{display:block;margin:10px 0 4px;font-weight:500}
+dialog input[type=text],dialog input[type=password]{width:100%;font:inherit;padding:7px 9px;border:1px solid var(--line);border-radius:4px}
+.hint{font-size:12px;color:#5b676d;margin:4px 0 0}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line)}
+th{font-weight:500;color:#5b676d;font-size:12px}
+td button{padding:3px 8px;margin-right:4px}
+.empty{padding:20px 0;color:#5b676d}
+#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 16px;border-radius:6px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
+#toast.show{opacity:1}#toast.err{background:var(--err)}
+@media(max-width:800px){#props{display:none}#docname{margin-left:0;width:100%}}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <span class="brand">BPMN Modeler</span>
+  <div class="group">
+    <button id="b-new">Diagram baru</button>
+    <button id="b-open">Buka file</button>
+    <button id="b-save">Simpan file</button>
+  </div>
+  <div class="group">
+    <button id="b-undo" title="Ctrl+Z">Undo</button>
+    <button id="b-redo" title="Ctrl+Y">Redo</button>
+  </div>
+  <div class="group">
+    <button id="b-zin">Zoom +</button>
+    <button id="b-zout">Zoom −</button>
+    <button id="b-fit">Pas layar</button>
+  </div>
+  <div class="group">
+    <button id="b-svg">Ekspor SVG</button>
+    <button id="b-png">Ekspor PNG</button>
+  </div>
+  <div class="group">
+    <button id="b-cloud-open">Buka dari Drive</button>
+    <button id="b-cloud-save" class="primary" title="Ctrl+S">Simpan ke Drive</button>
+    <button id="b-cfg">Pengaturan</button>
+  </div>
+  <div id="docname"><span id="state"></span><input id="name" type="text" value="diagram-baru" aria-label="Nama diagram"></div>
+</header>
+<main>
+  <div id="canvas"></div>
+  <aside id="props"></aside>
+</main>
+<input type="file" id="file" accept=".bpmn,.xml" hidden>
+
+<dialog id="dlg-list">
+  <div class="dlg-h">Diagram di Google Drive</div>
+  <div class="dlg-b" id="list-body"></div>
+  <div class="dlg-f"><button id="list-close">Tutup</button></div>
+</dialog>
+
+<dialog id="dlg-cfg">
+  <div class="dlg-h">Pengaturan Google Drive &amp; Sheets</div>
+  <div class="dlg-b">
+    <label for="cfg-url">URL Web App (Apps Script)</label>
+    <input type="text" id="cfg-url" placeholder="https://script.google.com/macros/s/.../exec">
+    <label for="cfg-token">Token</label>
+    <input type="password" id="cfg-token" autocomplete="off">
+    <p class="hint">Disimpan hanya di browser ini. Token harus sama dengan konstanta TOKEN di Code.gs.</p>
+  </div>
+  <div class="dlg-f"><button id="cfg-cancel">Batal</button><button id="cfg-ok" class="primary">Simpan pengaturan</button></div>
+</dialog>
+
+<div id="toast" role="status"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bpmn-js@17.11.1/dist/bpmn-modeler.development.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bpmn-js-properties-panel@5.23.0/dist/bpmn-js-properties-panel.umd.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
