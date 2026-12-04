@@ -20,16 +20,16 @@
   // Nama global UMD properties panel: BpmnJSPropertiesPanel
   const PP = window.BpmnJSPropertiesPanel;
   const opts = { container: '#canvas', keyboard: { bindTo: document } };
-  const TS_LIB = window.BpmnJSTokenSimulation || window.TokenSimulation;
-  const TS = TS_LIB && (TS_LIB.default || TS_LIB);
-  opts.additionalModules = TS ? [TS] : [];
+  opts.additionalModules = [];
   if (PP) {
     opts.propertiesPanel = { parent: '#props' };
     opts.additionalModules.push(PP.BpmnPropertiesPanelModule, PP.BpmnPropertiesProviderModule);
   }
   const modeler = new BpmnJS(opts);
-  if (!TS) setTimeout(() => toast('Modul simulasi gagal dimuat dari CDN (cek console).', true), 900);
   if (!PP) setTimeout(() => toast('Properties panel gagal dimuat dari CDN; editor tetap berjalan.', true), 500);
+
+  const sim = createSimulator(modeler);
+  $('b-sim').onclick = () => sim.toggle();
 
   let current = { id: null };   // id file di Drive (null = belum pernah disimpan)
   let dirty = false;
@@ -52,6 +52,7 @@
     try {
       await modeler.importXML(xml);
       modeler.get('canvas').zoom('fit-viewport');
+      sim.reset();
       current = { id: id || null };
       if (name) $('name').value = name;
       setDirty(false);
