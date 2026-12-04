@@ -1,4 +1,6 @@
 (() => {
+  // === KONFIGURASI: https://script.google.com/macros/s/AKfycbz5etNl_YF1rKvBmlvndqPClMscEXyfZrD-xbLxKl2jvNwYVDeRJbx0CYvm7fhSyisu/exec ===
+  const CONFIG = { apiUrl: '', token: '' };
   const $ = id => document.getElementById(id);
   const NEW_XML = `<?xml version="1.0" encoding="UTF-8"?>
 <bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" id="Definitions_1" targetNamespace="http://bpmn.io/schema/bpmn">
@@ -18,11 +20,15 @@
   // Nama global UMD properties panel: BpmnJSPropertiesPanel
   const PP = window.BpmnJSPropertiesPanel;
   const opts = { container: '#canvas', keyboard: { bindTo: document } };
+  const TS_LIB = window.BpmnJSTokenSimulation || window.TokenSimulation;
+  const TS = TS_LIB && (TS_LIB.default || TS_LIB);
+  opts.additionalModules = TS ? [TS] : [];
   if (PP) {
     opts.propertiesPanel = { parent: '#props' };
-    opts.additionalModules = [PP.BpmnPropertiesPanelModule, PP.BpmnPropertiesProviderModule];
+    opts.additionalModules.push(PP.BpmnPropertiesPanelModule, PP.BpmnPropertiesProviderModule);
   }
   const modeler = new BpmnJS(opts);
+  if (!TS) setTimeout(() => toast('Modul simulasi gagal dimuat dari CDN (cek console).', true), 900);
   if (!PP) setTimeout(() => toast('Properties panel gagal dimuat dari CDN; editor tetap berjalan.', true), 500);
 
   let current = { id: null };   // id file di Drive (null = belum pernah disimpan)
@@ -53,11 +59,11 @@
   }
   const getXML = async () => (await modeler.saveXML({ format: true })).xml;
 
-  /* ---------- konfigurasi cloud ---------- */
-  const cfg = () => ({ url: localStorage.getItem('bpmn.url') || '', token: localStorage.getItem('bpmn.token') || '' });
+  /* ---------- koneksi ke Apps Script ---------- */
+  const cfg = () => ({ url: CONFIG.apiUrl, token: CONFIG.token });
   async function api(body) {
     const c = cfg();
-    if (!c.url) { $('dlg-cfg').showModal(); throw new Error('Isi URL Web App di Pengaturan dulu.'); }
+    if (!c.url) throw new Error('URL Apps Script belum diisi. Isi CONFIG.apiUrl di app.js.');
     const r = await fetch(c.url, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // text/plain agar tanpa preflight CORS
@@ -146,14 +152,6 @@
   }
   $('b-cloud-open').onclick = cloudList;
   $('list-close').onclick = () => $('dlg-list').close();
-
-  $('b-cfg').onclick = () => { $('cfg-url').value = cfg().url; $('cfg-token').value = cfg().token; $('dlg-cfg').showModal(); };
-  $('cfg-cancel').onclick = () => $('dlg-cfg').close();
-  $('cfg-ok').onclick = () => {
-    localStorage.setItem('bpmn.url', $('cfg-url').value.trim());
-    localStorage.setItem('bpmn.token', $('cfg-token').value);
-    $('dlg-cfg').close(); toast('Pengaturan disimpan');
-  };
 
   /* ---------- pintasan & penutup ---------- */
   document.addEventListener('keydown', e => {
