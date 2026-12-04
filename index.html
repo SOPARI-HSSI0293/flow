@@ -1,104 +1,164 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BPMN Modeler</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bpmn-js@17.11.1/dist/assets/diagram-js.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bpmn-js@17.11.1/dist/assets/bpmn-js.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bpmn-js@17.11.1/dist/assets/bpmn-font/css/bpmn.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bpmn-js-properties-panel@5.23.0/dist/assets/properties-panel.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bpmn-js-token-simulation@0.36.0/assets/css/bpmn-js-token-simulation.css">
-<style>
-:root{--ink:#1d262b;--bar:#243038;--bar-ink:#e9eef0;--paper:#f5f6f3;--line:#d5d9d6;--accent:#d9731a;--accent-ink:#fff;--ok:#2f7d4f;--err:#b3261e}
-*{box-sizing:border-box}
-html,body{height:100%;margin:0}
-body{font:14px/1.4 "IBM Plex Sans",system-ui,sans-serif;color:var(--ink);display:flex;flex-direction:column;background:var(--paper)}
-header{background:var(--bar);color:var(--bar-ink);display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:8px 12px}
-.brand{font-weight:600;font-size:15px;margin-right:6px}
-.group{display:flex;gap:4px;padding-right:14px;border-right:1px solid #ffffff22}
-.group:last-of-type{border:0}
-button{font:inherit;color:inherit;background:transparent;border:1px solid #ffffff33;border-radius:4px;padding:5px 10px;cursor:pointer}
-button:hover{background:#ffffff18}
-button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
-button.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
-button.primary:hover{background:#c0640f}
-#docname{margin-left:auto;display:flex;align-items:center;gap:8px}
-#docname input{font:inherit;background:#ffffff12;color:var(--bar-ink);border:1px solid #ffffff33;border-radius:4px;padding:5px 8px;width:220px}
-#state{font-size:12px;opacity:.8;min-width:90px}
-main{flex:1;display:flex;min-height:0}
-#canvas{flex:1;min-width:0;background-color:var(--paper);background-image:radial-gradient(#c6cbc7 1px,transparent 1px);background-size:20px 20px}
-#props{width:320px;border-left:1px solid var(--line);background:#fff;overflow:auto}
-.bio-properties-panel-placeholder{padding:16px}
-.bjs-powered-by{opacity:.5}
-dialog{border:1px solid var(--line);border-radius:8px;padding:0;width:min(560px,92vw);color:var(--ink)}
-dialog::backdrop{background:#0006}
-.dlg-h{padding:14px 18px;border-bottom:1px solid var(--line);font-weight:600}
-.dlg-b{padding:14px 18px;max-height:60vh;overflow:auto}
-.dlg-f{padding:12px 18px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:8px}
-dialog button{border-color:var(--line);color:var(--ink)}
-dialog button:hover{background:#0000000a}
-dialog button.primary{color:var(--accent-ink);border-color:var(--accent)}
-label{display:block;margin:10px 0 4px;font-weight:500}
-dialog input[type=text],dialog input[type=password]{width:100%;font:inherit;padding:7px 9px;border:1px solid var(--line);border-radius:4px}
-.hint{font-size:12px;color:#5b676d;margin:4px 0 0}
-table{width:100%;border-collapse:collapse}
-th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line)}
-th{font-weight:500;color:#5b676d;font-size:12px}
-td button{padding:3px 8px;margin-right:4px}
-.empty{padding:20px 0;color:#5b676d}
-#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 16px;border-radius:6px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
-#toast.show{opacity:1}#toast.err{background:var(--err)}
-@media(max-width:800px){#props{display:none}#docname{margin-left:0;width:100%}}
-@media(prefers-reduced-motion:reduce){#toast{transition:none}}
-</style>
-</head>
-<body>
-<header>
-  <span class="brand">BPMN Modeler</span>
-  <div class="group">
-    <button id="b-new">Diagram baru</button>
-    <button id="b-open">Buka file</button>
-    <button id="b-save">Simpan file</button>
-  </div>
-  <div class="group">
-    <button id="b-undo" title="Ctrl+Z">Undo</button>
-    <button id="b-redo" title="Ctrl+Y">Redo</button>
-  </div>
-  <div class="group">
-    <button id="b-zin">Zoom +</button>
-    <button id="b-zout">Zoom −</button>
-    <button id="b-fit">Pas layar</button>
-  </div>
-  <div class="group">
-    <button id="b-svg">Ekspor SVG</button>
-    <button id="b-png">Ekspor PNG</button>
-  </div>
-  <div class="group">
-    <button id="b-cloud-open">Buka dari Drive</button>
-    <button id="b-cloud-save" class="primary" title="Ctrl+S">Simpan ke Drive</button>
-  </div>
-  <div id="docname"><span id="state"></span><input id="name" type="text" value="diagram-baru" aria-label="Nama diagram"></div>
-</header>
-<main>
-  <div id="canvas"></div>
-  <aside id="props"></aside>
-</main>
-<input type="file" id="file" accept=".bpmn,.xml" hidden>
+(() => {
+  // === KONFIGURASI: https://script.google.com/macros/s/AKfycbz5etNl_YF1rKvBmlvndqPClMscEXyfZrD-xbLxKl2jvNwYVDeRJbx0CYvm7fhSyisu/exec ===
+  const CONFIG = { apiUrl: '', token: '' };
+  const $ = id => document.getElementById(id);
+  const NEW_XML = `<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" id="Definitions_1" targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:process id="Process_1" isExecutable="false">
+    <bpmn:startEvent id="StartEvent_1" name="Mulai"/>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Process_1">
+      <bpmndi:BPMNShape id="StartEvent_1_di" bpmnElement="StartEvent_1">
+        <dc:Bounds x="180" y="160" width="36" height="36"/>
+        <bpmndi:BPMNLabel><dc:Bounds x="184" y="203" width="29" height="14"/></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>`;
 
-<dialog id="dlg-list">
-  <div class="dlg-h">Diagram di Google Drive</div>
-  <div class="dlg-b" id="list-body"></div>
-  <div class="dlg-f"><button id="list-close">Tutup</button></div>
-</dialog>
+  // Nama global UMD properties panel: BpmnJSPropertiesPanel
+  const PP = window.BpmnJSPropertiesPanel;
+  const opts = { container: '#canvas', keyboard: { bindTo: document } };
+  opts.additionalModules = [];
+  if (PP) {
+    opts.propertiesPanel = { parent: '#props' };
+    opts.additionalModules.push(PP.BpmnPropertiesPanelModule, PP.BpmnPropertiesProviderModule);
+  }
+  const modeler = new BpmnJS(opts);
+  if (!PP) setTimeout(() => toast('Properties panel gagal dimuat dari CDN; editor tetap berjalan.', true), 500);
 
-<div id="toast" role="status"></div>
+  const sim = createSimulator(modeler);
+  $('b-sim').onclick = () => sim.toggle();
 
-<script src="https://cdn.jsdelivr.net/npm/bpmn-js@17.11.1/dist/bpmn-modeler.development.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/bpmn-js-properties-panel@5.23.0/dist/bpmn-js-properties-panel.umd.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/bpmn-js-token-simulation@0.36.0/dist/bpmn-js-token-simulation.min.js"></script>
-<script src="app.js"></script>
-</body>
-</html>
+  let current = { id: null };   // id file di Drive (null = belum pernah disimpan)
+  let dirty = false;
+
+  /* ---------- util ---------- */
+  let toastTimer;
+  function toast(msg, err) {
+    const t = $('toast');
+    t.textContent = msg; t.className = 'show' + (err ? ' err' : '');
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => t.className = '', 3000);
+  }
+  const safeName = () => ($('name').value.trim() || 'diagram').replace(/[\\/:*?"<>|]+/g, '-');
+  function setDirty(v) { dirty = v; $('state').textContent = v ? 'Belum disimpan' : 'Tersimpan'; }
+  function download(name, data, type) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([data], { type }));
+    a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+  async function load(xml, name, id) {
+    try {
+      await modeler.importXML(xml);
+      modeler.get('canvas').zoom('fit-viewport');
+      sim.reset();
+      current = { id: id || null };
+      if (name) $('name').value = name;
+      setDirty(false);
+    } catch (e) { toast('File BPMN tidak valid: ' + e.message, true); }
+  }
+  const getXML = async () => (await modeler.saveXML({ format: true })).xml;
+
+  /* ---------- koneksi ke Apps Script ---------- */
+  const cfg = () => ({ url: CONFIG.apiUrl, token: CONFIG.token });
+  async function api(body) {
+    const c = cfg();
+    if (!c.url) throw new Error('URL Apps Script belum diisi. Isi CONFIG.apiUrl di app.js.');
+    const r = await fetch(c.url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // text/plain agar tanpa preflight CORS
+      body: JSON.stringify({ ...body, token: c.token })
+    });
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.error || 'Permintaan gagal');
+    return j;
+  }
+
+  /* ---------- aksi file lokal ---------- */
+  $('b-new').onclick = () => {
+    if (dirty && !confirm('Perubahan belum disimpan. Buat diagram baru?')) return;
+    load(NEW_XML, 'diagram-baru', null);
+  };
+  $('b-open').onclick = () => $('file').click();
+  $('file').onchange = async e => {
+    const f = e.target.files[0]; if (!f) return;
+    await load(await f.text(), f.name.replace(/\.(bpmn|xml)$/i, ''), null);
+    e.target.value = '';
+  };
+  $('b-save').onclick = async () => download(safeName() + '.bpmn', await getXML(), 'application/xml');
+  $('b-svg').onclick = async () => download(safeName() + '.svg', (await modeler.saveSVG()).svg, 'image/svg+xml');
+  $('b-png').onclick = async () => {
+    const { svg } = await modeler.saveSVG();
+    const img = new Image(), scale = 2;
+    img.onload = () => {
+      const c = document.createElement('canvas');
+      c.width = img.width * scale; c.height = img.height * scale;
+      const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+      x.scale(scale, scale); x.drawImage(img, 0, 0);
+      c.toBlob(b => download(safeName() + '.png', b, 'image/png'));
+    };
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  };
+
+  /* ---------- undo / zoom ---------- */
+  $('b-undo').onclick = () => modeler.get('commandStack').undo();
+  $('b-redo').onclick = () => modeler.get('commandStack').redo();
+  $('b-zin').onclick = () => modeler.get('zoomScroll').stepZoom(1);
+  $('b-zout').onclick = () => modeler.get('zoomScroll').stepZoom(-1);
+  $('b-fit').onclick = () => modeler.get('canvas').zoom('fit-viewport', 'auto');
+  modeler.on('commandStack.changed', () => setDirty(true));
+  $('name').oninput = () => setDirty(true);
+
+  /* ---------- Google Drive + Sheets ---------- */
+  async function cloudSave() {
+    try {
+      $('state').textContent = 'Menyimpan…';
+      const j = await api({ action: 'save', id: current.id, name: safeName(), xml: await getXML() });
+      current.id = j.id; setDirty(false);
+      toast('Tersimpan di Drive (versi ' + j.version + ')');
+    } catch (e) { setDirty(true); toast(e.message, true); }
+  }
+  $('b-cloud-save').onclick = cloudSave;
+
+  async function cloudList() {
+    const body = $('list-body');
+    body.innerHTML = '<div class="empty">Memuat…</div>';
+    $('dlg-list').showModal();
+    try {
+      const { items } = await api({ action: 'list' });
+      if (!items.length) { body.innerHTML = '<div class="empty">Belum ada diagram. Klik “Simpan ke Drive” untuk menyimpan yang pertama.</div>'; return; }
+      body.innerHTML = '<table><thead><tr><th>Nama</th><th>Versi</th><th>Diubah</th><th></th></tr></thead><tbody></tbody></table>';
+      const tb = body.querySelector('tbody');
+      items.forEach(it => {
+        const tr = document.createElement('tr');
+        const td = (t) => { const c = document.createElement('td'); c.textContent = t; tr.appendChild(c); };
+        td(it.name); td(it.version); td(new Date(it.updatedAt).toLocaleString('id-ID'));
+        const act = document.createElement('td');
+        const bo = Object.assign(document.createElement('button'), { textContent: 'Buka' });
+        const bd = Object.assign(document.createElement('button'), { textContent: 'Hapus' });
+        bo.onclick = async () => {
+          if (dirty && !confirm('Perubahan belum disimpan. Tetap buka?')) return;
+          try { const j = await api({ action: 'get', id: it.id }); $('dlg-list').close(); await load(j.xml, it.name, it.id); }
+          catch (e) { toast(e.message, true); }
+        };
+        bd.onclick = async () => {
+          if (!confirm('Hapus “' + it.name + '” dari Drive?')) return;
+          try { await api({ action: 'delete', id: it.id }); if (current.id === it.id) current.id = null; cloudList(); }
+          catch (e) { toast(e.message, true); }
+        };
+        act.append(bo, bd); tr.appendChild(act); tb.appendChild(tr);
+      });
+    } catch (e) { body.innerHTML = ''; const d = document.createElement('div'); d.className = 'empty'; d.textContent = e.message; body.appendChild(d); }
+  }
+  $('b-cloud-open').onclick = cloudList;
+  $('list-close').onclick = () => $('dlg-list').close();
+
+  /* ---------- pintasan & penutup ---------- */
+  document.addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); cfg().url ? cloudSave() : $('b-save').click(); }
+  });
+  window.addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+
+  load(NEW_XML, 'diagram-baru', null);
+})();
