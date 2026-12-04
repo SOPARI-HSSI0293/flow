@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bpmn-js@17.11.1/dist/assets/bpmn-js.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bpmn-js@17.11.1/dist/assets/bpmn-font/css/bpmn.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bpmn-js-properties-panel@5.23.0/dist/assets/properties-panel.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bpmn-js-token-simulation@0.36.0/assets/css/bpmn-js-token-simulation.css">
 <style>
 :root{--ink:#1d262b;--bar:#243038;--bar-ink:#e9eef0;--paper:#f5f6f3;--line:#d5d9d6;--accent:#d9731a;--accent-ink:#fff;--ok:#2f7d4f;--err:#b3261e}
 *{box-sizing:border-box}
@@ -78,7 +79,6 @@ td button{padding:3px 8px;margin-right:4px}
   <div class="group">
     <button id="b-cloud-open">Buka dari Drive</button>
     <button id="b-cloud-save" class="primary" title="Ctrl+S">Simpan ke Drive</button>
-    <button id="b-cfg">Pengaturan</button>
   </div>
   <div id="docname"><span id="state"></span><input id="name" type="text" value="diagram-baru" aria-label="Nama diagram"></div>
 </header>
@@ -94,22 +94,11 @@ td button{padding:3px 8px;margin-right:4px}
   <div class="dlg-f"><button id="list-close">Tutup</button></div>
 </dialog>
 
-<dialog id="dlg-cfg">
-  <div class="dlg-h">Pengaturan Google Drive &amp; Sheets</div>
-  <div class="dlg-b">
-    <label for="cfg-url">URL Web App (Apps Script)</label>
-    <input type="text" id="cfg-url" placeholder="https://script.google.com/macros/s/.../exec">
-    <label for="cfg-token">Token</label>
-    <input type="password" id="cfg-token" autocomplete="off">
-    <p class="hint">Disimpan hanya di browser ini. Token harus sama dengan konstanta TOKEN di Code.gs.</p>
-  </div>
-  <div class="dlg-f"><button id="cfg-cancel">Batal</button><button id="cfg-ok" class="primary">Simpan pengaturan</button></div>
-</dialog>
-
 <div id="toast" role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/bpmn-js@17.11.1/dist/bpmn-modeler.development.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bpmn-js-properties-panel@5.23.0/dist/bpmn-js-properties-panel.umd.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bpmn-js-token-simulation@0.36.0/dist/bpmn-js-token-simulation.min.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
