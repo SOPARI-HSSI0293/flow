@@ -15,15 +15,15 @@
   </bpmndi:BPMNDiagram>
 </bpmn:definitions>`;
 
-  const modeler = new BpmnJS({
-    container: '#canvas',
-    keyboard: { bindTo: document },
-    propertiesPanel: { parent: '#props' },
-    additionalModules: [
-      BpmnPropertiesPanel.BpmnPropertiesPanelModule,
-      BpmnPropertiesPanel.BpmnPropertiesProviderModule
-    ]
-  });
+  // Nama global UMD properties panel: BpmnJSPropertiesPanel
+  const PP = window.BpmnJSPropertiesPanel;
+  const opts = { container: '#canvas', keyboard: { bindTo: document } };
+  if (PP) {
+    opts.propertiesPanel = { parent: '#props' };
+    opts.additionalModules = [PP.BpmnPropertiesPanelModule, PP.BpmnPropertiesProviderModule];
+  }
+  const modeler = new BpmnJS(opts);
+  if (!PP) setTimeout(() => toast('Properties panel gagal dimuat dari CDN; editor tetap berjalan.', true), 500);
 
   let current = { id: null };   // id file di Drive (null = belum pernah disimpan)
   let dirty = false;
